@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Micro-Shortener</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 3rem auto; padding: 0 1rem; line-height: 1.5; }
+    form { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 2rem; }
+    input[type="url"] { flex: 2 1 280px; padding: 0.6rem; font-size: 1rem; }
+    input[type="text"] { flex: 1 1 180px; padding: 0.6rem; font-size: 1rem; }
+    button { padding: 0.6rem 1.2rem; font-size: 1rem; cursor: pointer; }
+    .error { color: #b91c1c; font-weight: 600; }
+    li { margin-bottom: 0.6rem; }
+  </style>
+</head>
+<body>
+  <h1>Zero-Dependency Link Shortener</h1>
+  {% if error %}
+    <p class="error">{{ error }}</p>
+  {% endif %}
+
+  <form method="POST">
+    <input
+      type="url"
+      name="url"
+      value="{{ url_value }}"
+      placeholder="https://example.com/some/very/long/path"
+      required
+    >
+    <input
+      type="text"
+      name="alias"
+      value="{{ alias_value }}"
+      placeholder="Custom alias (optional)"
+      pattern="[a-zA-Z0-9-]{1,50}"
+      title="Letters, numbers, and hyphens only"
+    >
+    <button type="submit">Shorten</button>
+  </form>
+
+  <h2>Recent Links</h2>
+  {% if links %}
+    <ul>
+      {% for link in links %}
+        <li>
+          <a href="{{ url_for('index') }}?go={{ link['slug'] }}">?go={{ link['slug'] }}</a>
+          (<a href="{{ url_for('redirect_short_path', slug=link['slug']) }}">/r/{{ link['slug'] }}</a>)
+          &rarr; {{ link['target_url'] }}
+          <strong>({{ link['clicks'] }} clicks)</strong>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>No links yet. Create your first short link above.</p>
+  {% endif %}
+</body>
+</html>
